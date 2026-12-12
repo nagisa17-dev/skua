@@ -1,0 +1,27 @@
+# 모의 서버에서 네 가지 매트릭스 조합을 재현한다.
+version: 1
+name: mock-demo
+workflow: sdxl_txt2img
+model: mock-checkpoint.safetensors
+content_grade: general
+loras:
+  - {name: mock-lora.safetensors, strength: 0.80}
+prompt_template: "{lighting} over {landscape}, {character} illustration"
+negative_prompt: "lowres, watermark"
+variables:
+  character: ["landscape"]
+  lighting: ["morning light", "light at dusk"]
+  landscape: ["a mountain lake", "a rocky coast"]
+params:
+  steps: 8
+  cfg: 6.0
+  sampler: dpmpp_2m
+  scheduler: karras
+  width: 512
+  height: 512
+expand: matrix
+seeds:
+  policy: incrementing
+  base: 1234567
+  per_variant: 1
+export: {format: webp, quality: 92}

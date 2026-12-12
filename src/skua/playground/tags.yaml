@@ -1,0 +1,118 @@
+# Playground 태그 팔레트 (기본값).
+#
+# 이 파일은 코드와 함께 배포되는 기본 태그입니다. 직접 수정하지 마세요 —
+# 업데이트 때 덮어써집니다. 내 태그는 <data_root>/playground/tags.yaml 에 같은
+# 형식으로 쓰면 카테고리별로 뒤에 이어붙습니다(중복은 자동 제거, 순서 유지).
+# 새 카테고리를 통째로 추가해도 됩니다.
+#
+# 예 (<data_root>/playground/tags.yaml):
+#   categories:
+#     - id: artist
+#       label: 화가
+#       tags: ["by my favourite painter"]
+categories:
+  - id: quality
+    label: 품질
+    tags:
+      - masterpiece
+      - best quality
+      - high quality
+      - absurdres
+      - highres
+      - very aesthetic
+      - high score
+      - great score
+      - ultra detailed
+      - extremely detailed
+      - intricate details
+      - official art
+
+  - id: aesthetic_year
+    label: 미학·연도
+    tags:
+      - newest
+      - recent
+      - late 2010s
+      - retro artstyle
+      - 1990s
+      - 2000s
+      - nostalgic
+      - vintage illustration
+      - modern anime style
+      - painterly
+      - flat color
+      - cel shading
+
+  - id: lighting_render
+    label: 광원·렌더링
+    tags:
+      - cinematic lighting
+      - rim lighting
+      - backlighting
+      - volumetric lighting
+      - god rays
+      - soft lighting
+      - dramatic shadows
+      - golden hour
+      - blue hour
+      - neon lighting
+      - subsurface scattering
+      - ray tracing
+      - bloom
+      - chromatic aberration
+      - film grain
+
+  - id: composition_camera
+    label: 구도·카메라
+    tags:
+      - close-up
+      - upper body
+      - cowboy shot
+      - full body
+      - portrait
+      - from above
+      - from below
+      - dutch angle
+      - wide shot
+      - depth of field
+      - bokeh
+      - 85mm
+      - 35mm
+      - fisheye
+      - dynamic pose
+      - looking at viewer
+
+  - id: hand_safe
+    label: 손 회피 구도
+    # 디테일러의 보완재입니다. 손가락이 복잡하게 겹치는 구도를 애초에 만들지 않으면
+    # 고칠 손 자체가 줄어듭니다 — 손을 가리거나(뒤로, 주머니), 단순한 형태로 고정하거나
+    # (허리, 무릎 위), 물건을 쥐게 해서 손 모양을 결정지어 버리는 태그들.
+    tags:
+      - arm behind head
+      - hands behind back
+      - hand on own hip
+      - arms crossed
+      - hand in pocket
+      - holding object
+      - hand up
+      - waving
+      - own hands together
+      - hands on lap
+      - adjusting hair
+
+  - id: negative_preset
+    label: 네거티브 프리셋
+    tags:
+      - "lowres, worst quality, low quality, bad anatomy, bad hands"
+      - "missing fingers, extra digit, fewer digits, extra limbs"
+      - "watermark, signature, username, text, logo"
+      - "jpeg artifacts, blurry, out of focus"
+      - "multiple girls, multiple views, duplicate"
+      - "photorealistic, 3d, realistic"
+      - "old, early, worst aesthetic"
+
+  - id: artist
+    label: 화가
+    # 여기는 비워둔 채로 두고, 내 화가 태그는 <data_root>/playground/tags.yaml 에
+    # 추가하는 것을 권장합니다. 즐겨찾기(★)로 고정한 태그는 팔레트 맨 위에 모입니다.
+    tags: []

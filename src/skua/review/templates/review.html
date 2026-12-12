@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skua QC Review</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body
+  data-batch-id="{{ batch_id }}"
+  data-default-score="{{ default_score }}"
+  data-page-size="{{ page_size }}"
+  data-thumb-size="{{ thumb_size }}"
+>
+<header id="topbar">
+  <div id="stats"></div>
+  <div id="filters">
+    <select id="status-filter">
+      <option value="qc_auto_pass,qc_auto_fail" selected>Unreviewed</option>
+      <option value="qc_auto_pass">qc_auto_pass</option>
+      <option value="qc_auto_fail">qc_auto_fail</option>
+      <option value="qc_pass">qc_pass</option>
+      <option value="qc_fix">qc_fix</option>
+      <option value="qc_reject">qc_reject</option>
+      <option value="">all</option>
+    </select>
+    <button id="help-btn" title="Keyboard help (?)">?</button>
+  </div>
+</header>
+
+<main id="grid" class="mode-active"></main>
+
+<section id="focus" class="mode-hidden">
+  <div id="focus-image-wrap">
+    <img id="focus-image" alt="focus image">
+  </div>
+  <aside id="focus-sidebar">
+    <div id="focus-params"></div>
+    <div id="focus-qc"></div>
+    <div id="focus-actions">
+      <button data-verdict="pass">Pass (P)</button>
+      <button data-verdict="fix">Fix (F)</button>
+      <button data-verdict="reject">Reject (R)</button>
+      <button id="undo-btn">Undo (U)</button>
+    </div>
+  </aside>
+</section>
+
+<div id="toast"></div>
+
+<div id="help-overlay" class="mode-hidden">
+  <div id="help-card">
+    <h2>Keyboard shortcuts</h2>
+    <ul>
+      <li><kbd>J</kbd> / <kbd>&darr;</kbd> next image</li>
+      <li><kbd>K</kbd> / <kbd>&uarr;</kbd> previous image</li>
+      <li><kbd>&larr;</kbd> / <kbd>&rarr;</kbd> previous / next image</li>
+      <li><kbd>1</kbd>-<kbd>5</kbd> set score</li>
+      <li><kbd>P</kbd> pass</li>
+      <li><kbd>F</kbd> fix</li>
+      <li><kbd>R</kbd> reject</li>
+      <li><kbd>U</kbd> undo</li>
+      <li><kbd>Space</kbd> toggle grid / focus</li>
+      <li><kbd>Z</kbd> toggle 1:1 zoom</li>
+      <li><kbd>?</kbd> toggle this help</li>
+    </ul>
+    <button id="help-close">Close</button>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Logical parameter -> node path in sdxl_txt2img.json.
+# Node ids follow the API-format export; changing the template means changing this file,
+# never the renderer.
+#
+# Zeroed LoRA slots (strength_model = strength_clip = 0.0) keep a real, installed
+# lora_name (see the "10" node's default in sdxl_txt2img.json) rather than an empty
+# string or a placeholder. ComfyUI validates `lora_name` against the server's installed
+# LoRA list even when strength is 0.0 -- an unrecognised filename is a
+# `value_not_in_list` HTTP 400 regardless of strength, so a genuinely-unused slot still
+# needs a filename the target server actually has. M6's /object_info re-derivation must
+# pick a default lora_name (and ckpt_name/sampler_name/scheduler) that exists on the
+# deployed server, or every render using this template will fail validation.
+bindings:
+  prompt:          ["6", "inputs", "text"]
+  negative_prompt: ["7", "inputs", "text"]
+  seed:            ["3", "inputs", "seed"]
+  steps:           ["3", "inputs", "steps"]
+  cfg:             ["3", "inputs", "cfg"]
+  sampler:         ["3", "inputs", "sampler_name"]
+  scheduler:       ["3", "inputs", "scheduler"]
+  width:           ["5", "inputs", "width"]
+  height:          ["5", "inputs", "height"]
+  model:           ["4", "inputs", "ckpt_name"]
+  filename_prefix: ["9", "inputs", "filename_prefix"]
+lora_slots:
+  - name:            ["10", "inputs", "lora_name"]
+    strength_model:  ["10", "inputs", "strength_model"]
+    strength_clip:   ["10", "inputs", "strength_clip"]

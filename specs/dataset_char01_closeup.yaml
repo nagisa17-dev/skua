@@ -1,0 +1,51 @@
+version: 1
+name: dataset-char01-closeup
+workflow: sdxl_txt2img
+model: sd_xl_base_1.0.safetensors
+content_grade: general
+# 학습 후보를 생성하는 예시이므로 LoRA를 적용하지 않는다.
+loras: []
+prompt_template: |
+  {character}, 1girl, solo, {hair}, {outfit},
+  {setting}, {pose}, {lighting}, {angle}, {style},
+  detailed skin, 85mm, shallow depth of field
+negative_prompt: "lowres, bad anatomy, bad hands, extra fingers, blurry, watermark, text, logo, multiple people, cropped head"
+variables:
+  character: ["char01, blue eyes"]
+  hair: ["long black hair"]
+  outfit:
+    - "white collared shirt"
+    - "black turtleneck"
+    - "cream knit sweater"
+    - "thin gold necklace over a grey top"
+  setting: ["softly blurred neutral background"]
+  pose:
+    - "head and shoulders, looking at camera, neutral expression"
+    - "head and shoulders, looking at camera, subtle smile"
+    - "head and shoulders, three-quarter view, gaze off-camera"
+  lighting:
+    - "soft beauty light with catchlights"
+    - "warm window light from the side"
+    - "cool overcast daylight"
+  angle:
+    - "close-up portrait, eye level"
+    - "tight close-up on the face, eye level"
+  style: ["photorealistic"]
+params:
+  steps: 28
+  cfg: 6.0
+  sampler: dpmpp_2m
+  scheduler: karras
+  width: 1024
+  height: 1024
+expand: matrix
+count: null
+seeds:
+  policy: incrementing
+  base: 5300000
+  per_variant: 1
+qc:
+  phash: {max_similarity: 0.98, blocking: false}
+  # A tight close-up legitimately fills far more of the frame than the 0.60 default
+  # ceiling allows; without this every closeup candidate fails the face check on size.
+  face: {max_face_area_ratio: 0.85}

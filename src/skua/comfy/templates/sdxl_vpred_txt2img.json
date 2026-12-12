@@ -1,0 +1,94 @@
+{
+  "3": {
+    "inputs": {
+      "seed": 1234567,
+      "steps": 28,
+      "cfg": 4.0,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": ["12", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    },
+    "class_type": "KSampler",
+    "_meta": {"title": "KSampler"}
+  },
+  "4": {
+    "inputs": {
+      "ckpt_name": "juggernautXL_v9.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {"title": "Load Checkpoint"}
+  },
+  "5": {
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {"title": "Empty Latent Image"}
+  },
+  "6": {
+    "inputs": {
+      "text": "a photorealistic portrait",
+      "clip": ["10", 1]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {"title": "CLIP Text Encode (Positive)"}
+  },
+  "7": {
+    "inputs": {
+      "text": "lowres, bad anatomy, watermark, text",
+      "clip": ["10", 1]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {"title": "CLIP Text Encode (Negative)"}
+  },
+  "8": {
+    "inputs": {
+      "samples": ["3", 0],
+      "vae": ["4", 2]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {"title": "VAE Decode"}
+  },
+  "9": {
+    "inputs": {
+      "filename_prefix": "skua/0000",
+      "images": ["8", 0]
+    },
+    "class_type": "SaveImage",
+    "_meta": {"title": "Save Image"}
+  },
+  "10": {
+    "inputs": {
+      "lora_name": "char01_lora.safetensors",
+      "strength_model": 0.0,
+      "strength_clip": 0.0,
+      "model": ["4", 0],
+      "clip": ["4", 1]
+    },
+    "class_type": "LoraLoader",
+    "_meta": {"title": "Load LoRA"}
+  },
+  "11": {
+    "inputs": {
+      "sampling": "v_prediction",
+      "zsnr": true,
+      "model": ["10", 0]
+    },
+    "class_type": "ModelSamplingDiscrete",
+    "_meta": {"title": "ModelSamplingDiscrete"}
+  },
+  "12": {
+    "inputs": {
+      "multiplier": 0.7,
+      "model": ["11", 0]
+    },
+    "class_type": "RescaleCFG",
+    "_meta": {"title": "RescaleCFG"}
+  }
+}

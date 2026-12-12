@@ -1,0 +1,45 @@
+{
+  "content_grade": "general",
+  "count": null,
+  "expand": "matrix",
+  "loras": [
+    {
+      "name": "char01_lora.safetensors",
+      "strength": 0.8
+    }
+  ],
+  "model": "sd_xl_base_1.0.safetensors",
+  "name": "eval-char01-s080",
+  "negative_prompt": "lowres, bad anatomy, bad hands, extra fingers, blurry, watermark, text, logo, multiple people, cropped head",
+  "params": {
+    "cfg": 6.0,
+    "height": 1024,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "steps": 28,
+    "width": 1024
+  },
+  "prompt_template": "{scene}",
+  "qc": {
+    "face": {
+      "max_face_area_ratio": 0.85
+    }
+  },
+  "seeds": {
+    "base": 7080000,
+    "per_variant": 1,
+    "policy": "incrementing"
+  },
+  "variables": {
+    "character": [
+      "char01, blue eyes"
+    ],
+    "scene": [
+      "char01, 1girl, solo, long black hair, blue eyes, white blouse and navy pleated skirt, plain seamless studio backdrop, standing, looking at camera, soft key light with gentle fill, waist-up framing, eye level, photorealistic, detailed skin",
+      "char01, 1girl, solo, long black hair, blue eyes, red silk evening gown, hotel ballroom with chandeliers, standing, three-quarter view, looking at camera, warm tungsten light, full body framing, eye level, photorealistic, detailed skin",
+      "char01, 1girl, solo, long black hair, blue eyes, black turtleneck, softly blurred neutral background, head and shoulders, looking at camera, neutral expression, soft beauty light with catchlights, close-up portrait, eye level, photorealistic, detailed skin"
+    ]
+  },
+  "version": 1,
+  "workflow": "sdxl_txt2img"
+}

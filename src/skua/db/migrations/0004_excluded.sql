@@ -1,0 +1,17 @@
+-- 0004_excluded: human "제외" marker — the opposite judgment to `favorite` (0003).
+--
+-- Same shape and same reasoning as `favorite`: metadata a reviewer toggles from the
+-- Playground UI, not a state the pipeline moves an image through, so it is set via
+-- Repo.set_excluded (a plain UPDATE) rather than Repo.transition, and never appears in
+-- TRANSITIONS or image_events.
+--
+-- `favorite` and `excluded` are mutually exclusive and Repo enforces that in a single
+-- UPDATE: setting one to 1 clears the other. Clearing one does NOT set the other. The
+-- invariant lives in Repo rather than in a CHECK constraint because SQLite's ALTER TABLE
+-- ADD COLUMN cannot add a table-level CHECK to an existing table (same limitation 0003
+-- ran into), and a constraint only one of the two writers could see would be worse than
+-- none.
+--
+-- No CHECK (excluded IN (0,1)) for the same ALTER TABLE reason as 0003. Kept plain in
+-- schema.sql too so the two files describe the same table, per the drift-guard test.
+ALTER TABLE images ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0;

@@ -1,0 +1,27 @@
+# GPU와 모델 다운로드 없이 실행하는 합성 이미지 데모 설정.
+[paths]
+data_root = "./demo-data"
+db_path = "./demo-data/skua.db"
+
+[comfy]
+base_url = "http://127.0.0.1:8190"
+
+[qc.resolution]
+min_width = 512
+min_height = 512
+
+[qc.sharpness]
+min_laplacian_var = 80.0
+
+[qc.face]
+enabled = false
+
+[qc.ocr]
+enabled = false
+
+[review]
+host = "127.0.0.1"
+port = 8767
+
+[logging]
+file = "./demo-data/logs/skua.log"

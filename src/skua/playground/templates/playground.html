@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skua Playground</title>
+<link rel="stylesheet" href="/static/playground.css?v={{ asset_version }}">
+</head>
+<body>
+<div id="layout">
+  <form id="gen-form">
+    <div class="form-header">
+      <h1>Playground</h1>
+    </div>
+
+    <div class="form-col form-col-main">
+      <fieldset class="group" id="group-prompt">
+        <legend>프롬프트</legend>
+
+        <label for="block-b">[B] 내용 <span class="req">필수</span></label>
+        <textarea id="block-b" rows="4" placeholder="예: a girl standing in a sunlit street" required></textarea>
+
+        <label for="block-a">[A] 품질 · 미학</label>
+        <textarea id="block-a" rows="2" placeholder="비워두면 프리셋 기본 태그 사용"></textarea>
+
+        <label for="block-c">[C] 화가 · 화풍 <span class="hint-sm">(BREAK로 분리 전송)</span></label>
+        <textarea id="block-c" rows="2" placeholder="화가 블렌더에서 채워집니다"></textarea>
+
+        <label for="chip-target">칩 대상 블록</label>
+        <select id="chip-target">
+          <option value="a">[A] 품질</option>
+          <option value="b" selected>[B] 내용</option>
+          <option value="c">[C] 화가</option>
+        </select>
+
+        <div id="chips" class="chips" aria-label="선택한 태그"></div>
+      </fieldset>
+
+      <details class="group" id="palette-details" open>
+        <summary>태그 팔레트</summary>
+        <input type="search" id="tag-filter" placeholder="태그 검색">
+        <div id="palette"></div>
+        <p class="hint-sm">태그를 클릭하면 프롬프트에 칩으로 추가됩니다. ★ 는 즐겨찾기.</p>
+      </details>
+
+      <details class="group" id="blender-details">
+        <summary>화가 블렌더</summary>
+        <div id="artist-style-chips" class="chips" aria-label="등록된 화가"></div>
+        <p class="hint-sm">🎨 표시는 학습된 화풍 LoRA가 있는 화가입니다. 클릭하면 태그 추가 +
+          LoRA 선택 + 강도 슬라이더 설정이 한 번에 적용됩니다.</p>
+        <div id="style-lora-indicator" class="style-lora-indicator" hidden></div>
+        <div id="blender-rows"></div>
+        <button type="button" id="blender-add">화가 추가</button>
+        <div class="blender-save">
+          <input type="text" id="combo-name" placeholder="조합 이름">
+          <button type="button" id="combo-save">조합 저장</button>
+        </div>
+        <select id="combo-load"><option value="">저장된 조합 불러오기…</option></select>
+        <button type="button" id="combo-delete">삭제</button>
+      </details>
+
+      <details class="group" id="negative-details">
+        <summary>네거티브 프롬프트</summary>
+        <textarea id="negative" name="negative" rows="2" placeholder="비워두면 프리셋 기본값 사용"></textarea>
+        <div id="neg-chips" class="chips chips-negative" aria-label="선택한 네거티브 태그"></div>
+      </details>
+    </div>
+
+    <div class="form-col form-col-side">
+      <fieldset class="group" id="group-model">
+        <legend>모델 프리셋</legend>
+        <select id="preset" name="preset"></select>
+        <p class="preset-summary" id="preset-summary"></p>
+
+        <label for="lora-strength">LoRA 강도 <span id="lora-strength-value">0.70</span></label>
+        <input type="range" id="lora-strength" name="lora_strength" min="0" max="1" step="0.05" value="0.70">
+      </fieldset>
+
+      <details class="group" id="detail-details" open>
+        <summary>디테일 보정</summary>
+        <p class="hint-sm" id="detail-hint"></p>
+        <div id="detail-stages"></div>
+      </details>
+
+      <fieldset class="group" id="group-output">
+        <legend>생성 옵션</legend>
+
+        <label for="seed">시드</label>
+        <input type="number" id="seed" name="seed" placeholder="랜덤" disabled>
+        <label class="seed-lock-label"><input type="checkbox" id="seed-lock"> 시드 고정</label>
+
+        <label for="count">장수</label>
+        <select id="count" name="count">
+          <option value="1" selected>1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+
+        <label for="size">크기</label>
+        <select id="size" name="size">
+          <option value="1024x1024" selected>1024x1024</option>
+          <option value="1024x1536">1024x1536</option>
+        </select>
+      </fieldset>
+    </div>
+
+    <div class="form-footer">
+      <button type="submit" id="submit-btn">생성</button>
+      <p id="hint">Cmd/Ctrl + Enter로도 생성할 수 있어요.</p>
+    </div>
+  </form>
+
+  <main id="results">
+    <!-- Restart-orphaned playground batches offered for one-click re-admission (design
+         docs/superpowers/plans/2026-09-04-generation-queue.md §1/§5's "대기 중이던 작업").
+         Always present (never removed), just hidden/emptied when there is nothing to
+         recover -- addRun()'s run insertion targets `recoverableSection.nextSibling`, so
+         this stays pinned above every run card regardless of how many are added. -->
+    <section id="recoverable-section" class="recoverable-section" hidden>
+      <h3>대기 중이던 작업</h3>
+      <div id="recoverable-list" class="recoverable-list"></div>
+    </section>
+    <!-- Static bottom-of-list hint for the fixed 10-batch center restore window (design
+         docs/superpowers/plans/2026-08-29-persistent-results.md §2.3): no center pagination,
+         just a pointer to the 기록 tab. Placed here (not appended by JS) so addRun()'s
+         insertBefore(recoverableSection.nextSibling) prepend naturally keeps every
+         restored/new run between recoverableSection and this hint. -->
+    <p id="results-more-hint" class="hint-sm" hidden>이전 기록은 오른쪽 '기록' 탭에서 확인하세요.</p>
+  </main>
+
+  <aside id="rail">
+    <nav id="rail-tabs">
+      <button type="button" class="rail-tab is-active" data-tab="history">기록</button>
+      <button type="button" class="rail-tab" data-tab="gallery">갤러리</button>
+      <button type="button" class="rail-tab" data-tab="saved">저장된 조합</button>
+      <button type="button" class="rail-tab" data-tab="ab">A/B 비교</button>
+    </nav>
+
+    <section id="tab-history" class="rail-panel">
+      <div id="history-list"></div>
+      <div id="history-pager">
+        <button type="button" id="history-more" hidden>더 보기</button>
+        <p id="history-pager-status" class="hint-sm" hidden>모든 기록을 불러왔습니다</p>
+      </div>
+    </section>
+
+    <section id="tab-gallery" class="rail-panel" hidden>
+      <div class="gal-filters">
+        <label class="gal-filter-check">
+          <input type="checkbox" id="gallery-favorite-only"> ★만 보기
+        </label>
+        <label class="gal-filter-check">
+          <input type="checkbox" id="gallery-show-excluded"> 제외한 이미지 표시
+        </label>
+        <label class="gal-filter-select">모델
+          <select id="gallery-model"><option value="">모든 모델</option></select>
+        </label>
+      </div>
+      <div id="gallery-grid"></div>
+      <div id="gallery-pager">
+        <button type="button" id="gallery-more" hidden>더 보기</button>
+        <p id="gallery-pager-status" class="hint-sm" hidden>모든 이미지를 불러왔습니다</p>
+      </div>
+    </section>
+
+    <section id="tab-saved" class="rail-panel" hidden>
+      <input type="text" id="saved-name" placeholder="조합 이름">
+      <input type="text" id="saved-memo" placeholder="메모 (선택)">
+      <button type="button" id="saved-save">현재 설정 저장</button>
+      <ul id="saved-list"></ul>
+    </section>
+
+    <section id="tab-ab" class="rail-panel" hidden>
+      <p class="hint-sm">현재 설정을 A로, 아래 프롬프트를 B로 같은 시드에서 비교합니다.</p>
+      <label for="ab-b-content">B [B] 내용</label>
+      <textarea id="ab-b-content" rows="3"></textarea>
+      <label for="ab-b-style">B [C] 화가 · 화풍</label>
+      <textarea id="ab-b-style" rows="2"></textarea>
+      <button type="button" id="ab-run">A/B 생성</button>
+      <button type="button" id="ab-detail-run">디테일러 ON/OFF 비교</button>
+      <p class="hint-sm">같은 시드·같은 프롬프트로, A 는 현재 디테일러 설정 그대로, B 는 모든 디테일러를 끈 채 같은 hires 파이프라인으로 돌립니다.</p>
+      <div id="ab-result" class="ab-grid"></div>
+    </section>
+  </aside>
+</div>
+
+<div id="toast"></div>
+
+<!-- Shared lightbox: history multi-image cards open it now; the 갤러리 grid (Task 4)
+     reuses the same markup/JS rather than building a second modal. -->
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="이미지 확대 보기">
+  <div class="lightbox-backdrop"></div>
+  <div class="lightbox-content">
+    <button type="button" id="lightbox-close" class="lightbox-close" aria-label="닫기">✕</button>
+    <button type="button" id="lightbox-prev" class="lightbox-prev" aria-label="이전">‹</button>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    <button type="button" id="lightbox-next" class="lightbox-next" aria-label="다음">›</button>
+    <div class="lightbox-controls">
+      <span id="lightbox-seed"></span>
+      <button type="button" id="lightbox-fav" class="fav-star" data-fav="0" title="재학습 후보로 표시">☆</button>
+      <button type="button" id="lightbox-exclude" class="exclude-btn" data-excluded="0" title="제외 (재학습 후보에서 영구 배제)">✕</button>
+    </div>
+    <!-- Gallery-only (design §4 Metadata): populated when the opening image carries
+         prompt/model/preset/created_at (gallery images do, history images don't), left
+         hidden otherwise so a lightbox opened from a 기록 card looks exactly as before. -->
+    <dl id="lightbox-detail" class="lightbox-detail" hidden>
+      <div><dt>프롬프트</dt><dd id="lightbox-detail-prompt"></dd></div>
+      <div><dt>모델</dt><dd id="lightbox-detail-model"></dd></div>
+      <div><dt>프리셋</dt><dd id="lightbox-detail-preset"></dd></div>
+      <div><dt>생성 시각</dt><dd id="lightbox-detail-created"></dd></div>
+      <div><dt>배치 내 순번</dt><dd id="lightbox-detail-seq"></dd></div>
+    </dl>
+  </div>
+</div>
+
+<script src="/static/playground.js?v={{ asset_version }}"></script>
+</body>
+</html>

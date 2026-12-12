@@ -1,0 +1,239 @@
+{
+  "3": {
+    "inputs": {
+      "seed": 1234567,
+      "steps": 28,
+      "cfg": 4.0,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": ["12", 0],
+      "positive": ["14", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    },
+    "class_type": "KSampler",
+    "_meta": {"title": "KSampler"}
+  },
+  "4": {
+    "inputs": {
+      "ckpt_name": "juggernautXL_v9.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {"title": "Load Checkpoint"}
+  },
+  "5": {
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {"title": "Empty Latent Image"}
+  },
+  "6": {
+    "inputs": {
+      "text": "a photorealistic portrait",
+      "clip": ["10", 1]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {"title": "CLIP Text Encode (Positive A+B)"}
+  },
+  "7": {
+    "inputs": {
+      "text": "lowres, bad anatomy, watermark, text",
+      "clip": ["10", 1]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {"title": "CLIP Text Encode (Negative)"}
+  },
+  "8": {
+    "inputs": {
+      "samples": ["21", 0],
+      "vae": ["4", 2],
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 64,
+      "temporal_overlap": 8
+    },
+    "class_type": "VAEDecodeTiled",
+    "_meta": {"title": "VAE Decode (Tiled)"}
+  },
+  "9": {
+    "inputs": {
+      "filename_prefix": "skua/0000",
+      "images": ["27", 0]
+    },
+    "class_type": "SaveImage",
+    "_meta": {"title": "Save Image"}
+  },
+  "10": {
+    "inputs": {
+      "lora_name": "char01_lora.safetensors",
+      "strength_model": 0.0,
+      "strength_clip": 0.0,
+      "model": ["4", 0],
+      "clip": ["4", 1]
+    },
+    "class_type": "LoraLoader",
+    "_meta": {"title": "Load LoRA"}
+  },
+  "11": {
+    "inputs": {
+      "sampling": "v_prediction",
+      "zsnr": true,
+      "model": ["10", 0]
+    },
+    "class_type": "ModelSamplingDiscrete",
+    "_meta": {"title": "ModelSamplingDiscrete"}
+  },
+  "12": {
+    "inputs": {
+      "multiplier": 0.7,
+      "model": ["11", 0]
+    },
+    "class_type": "RescaleCFG",
+    "_meta": {"title": "RescaleCFG"}
+  },
+  "13": {
+    "inputs": {
+      "text": "",
+      "clip": ["10", 1]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {"title": "CLIP Text Encode (Style C)"}
+  },
+  "14": {
+    "inputs": {
+      "conditioning_to": ["6", 0],
+      "conditioning_from": ["13", 0]
+    },
+    "class_type": "ConditioningConcat",
+    "_meta": {"title": "Conditioning (Concat) — BREAK"}
+  },
+  "20": {
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "scale_by": 1.5,
+      "samples": ["3", 0]
+    },
+    "class_type": "LatentUpscaleBy",
+    "_meta": {"title": "Hires — Latent Upscale 1.5x"}
+  },
+  "21": {
+    "inputs": {
+      "seed": 1234567,
+      "steps": 28,
+      "cfg": 6.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.5,
+      "model": ["12", 0],
+      "positive": ["14", 0],
+      "negative": ["7", 0],
+      "latent_image": ["20", 0]
+    },
+    "class_type": "KSampler",
+    "_meta": {"title": "Hires KSampler"}
+  },
+  "22": {
+    "inputs": {
+      "model_name": "bbox/hand_yolov8s.pt"
+    },
+    "class_type": "UltralyticsDetectorProvider",
+    "_meta": {"title": "Hand Detector"}
+  },
+  "23": {
+    "inputs": {
+      "bbox_threshold": 0.5,
+      "bbox_dilation": 10,
+      "crop_factor": 3.0,
+      "drop_size": 10,
+      "sub_threshold": 0.5,
+      "sub_dilation": 0,
+      "sub_bbox_expansion": 0,
+      "sam_mask_hint_threshold": 0.7,
+      "bbox_detector": ["22", 0],
+      "image": ["8", 0]
+    },
+    "class_type": "ImpactSimpleDetectorSEGS",
+    "_meta": {"title": "Hand SEGS"}
+  },
+  "24": {
+    "inputs": {
+      "guide_size": 512.0,
+      "guide_size_for": true,
+      "max_size": 1024.0,
+      "seed": 1234567,
+      "steps": 20,
+      "cfg": 6.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.5,
+      "feather": 8,
+      "noise_mask": true,
+      "force_inpaint": true,
+      "wildcard": "1girl, hand, detailed fingers, five fingers",
+      "cycle": 1,
+      "image": ["8", 0],
+      "segs": ["23", 0],
+      "model": ["12", 0],
+      "clip": ["10", 1],
+      "vae": ["4", 2],
+      "positive": ["14", 0],
+      "negative": ["7", 0]
+    },
+    "class_type": "DetailerForEach",
+    "_meta": {"title": "Hand Detailer"}
+  },
+  "25": {
+    "inputs": {
+      "model_name": "bbox/face_yolov8m.pt"
+    },
+    "class_type": "UltralyticsDetectorProvider",
+    "_meta": {"title": "Face Detector"}
+  },
+  "26": {
+    "inputs": {
+      "bbox_threshold": 0.5,
+      "bbox_dilation": 0,
+      "crop_factor": 3.0,
+      "drop_size": 10,
+      "sub_threshold": 0.5,
+      "sub_dilation": 0,
+      "sub_bbox_expansion": 0,
+      "sam_mask_hint_threshold": 0.7,
+      "bbox_detector": ["25", 0],
+      "image": ["24", 0]
+    },
+    "class_type": "ImpactSimpleDetectorSEGS",
+    "_meta": {"title": "Face SEGS"}
+  },
+  "27": {
+    "inputs": {
+      "guide_size": 512.0,
+      "guide_size_for": true,
+      "max_size": 1024.0,
+      "seed": 1234567,
+      "steps": 20,
+      "cfg": 6.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.4,
+      "feather": 8,
+      "noise_mask": true,
+      "force_inpaint": true,
+      "wildcard": "",
+      "cycle": 1,
+      "image": ["24", 0],
+      "segs": ["26", 0],
+      "model": ["12", 0],
+      "clip": ["10", 1],
+      "vae": ["4", 2],
+      "positive": ["14", 0],
+      "negative": ["7", 0]
+    },
+    "class_type": "DetailerForEach",
+    "_meta": {"title": "Face Detailer"}
+  }
+}

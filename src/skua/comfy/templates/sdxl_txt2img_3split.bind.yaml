@@ -1,0 +1,35 @@
+# Logical parameter -> node path in sdxl_txt2img_3split.json.
+#
+# The 3-way prompt split: [A] quality/aesthetic tags and [B] subject share node 6, and
+# [C] the artist/style block gets its own encode (node 13) whose conditioning is appended
+# to node 6's by ConditioningConcat (node 14). That append IS the A1111 `BREAK` -- the style
+# block starts a fresh 75-token chunk instead of competing with the subject inside one.
+#
+# Ordering matters and is not symmetric. `conditioning_to` is the chunk that comes first,
+# `conditioning_from` is appended after it -- so the main prompt is `to` and the artist
+# block is `from`. Swapping them changes which text leads the conditioning.
+#
+# The negative path deliberately does NOT go through the concat: node 7 wires straight into
+# KSampler.negative. A split negative is a different feature with different semantics.
+#
+# `style_prompt` is an OPTIONAL binding (comfy/workflow.py `_OPTIONAL_BINDINGS`). If a render
+# leaves it None the node keeps its own "" default, which concatenates an empty chunk --
+# harmless, but spec_builder avoids even that by only selecting a _3split template when the
+# [C] block is actually non-empty.
+bindings:
+  prompt:          ["6", "inputs", "text"]
+  style_prompt:    ["13", "inputs", "text"]
+  negative_prompt: ["7", "inputs", "text"]
+  seed:            ["3", "inputs", "seed"]
+  steps:           ["3", "inputs", "steps"]
+  cfg:             ["3", "inputs", "cfg"]
+  sampler:         ["3", "inputs", "sampler_name"]
+  scheduler:       ["3", "inputs", "scheduler"]
+  width:           ["5", "inputs", "width"]
+  height:          ["5", "inputs", "height"]
+  model:           ["4", "inputs", "ckpt_name"]
+  filename_prefix: ["9", "inputs", "filename_prefix"]
+lora_slots:
+  - name:            ["10", "inputs", "lora_name"]
+    strength_model:  ["10", "inputs", "strength_model"]
+    strength_clip:   ["10", "inputs", "strength_clip"]

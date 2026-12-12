@@ -1,0 +1,51 @@
+version: 1
+name: dataset-char01-outdoor
+workflow: sdxl_txt2img
+model: sd_xl_base_1.0.safetensors
+content_grade: general
+# 학습 후보를 생성하는 예시이므로 LoRA를 적용하지 않는다.
+loras: []
+prompt_template: |
+  {character}, 1girl, solo, {hair}, {outfit},
+  {setting}, {pose}, {lighting}, {angle}, {style},
+  detailed skin, 85mm, shallow depth of field
+negative_prompt: "lowres, bad anatomy, bad hands, extra fingers, blurry, watermark, text, logo, multiple people, cropped head"
+variables:
+  character: ["char01, blue eyes"]
+  hair: ["long black hair"]
+  outfit:
+    - "denim jacket over a white tee and blue jeans"
+    - "olive parka and black leggings"
+    - "light summer dress with a straw shoulder bag"
+    - "grey hoodie and cargo pants"
+  setting: ["sunlit city street with blurred storefronts"]
+  pose:
+    - "walking toward the camera, looking at camera"
+    - "standing by a railing, hands in pockets"
+    - "turning over her shoulder, looking at camera"
+  lighting:
+    - "bright midday sunlight"
+    - "golden hour backlight"
+    - "overcast diffused daylight"
+  angle:
+    - "full body framing, eye level"
+    - "three-quarter framing, slightly low angle"
+  style: ["photorealistic"]
+params:
+  steps: 28
+  cfg: 6.0
+  sampler: dpmpp_2m
+  scheduler: karras
+  width: 1024
+  height: 1024
+expand: matrix
+count: null
+seeds:
+  policy: incrementing
+  base: 5100000
+  per_variant: 1
+qc:
+  # 72 shots of one character trip the default 0.90 blocking pHash check en masse.
+  # Near-duplicate rejection belongs to curation (design spec §1.2 (b), 0.92), which
+  # needs the widest possible qc_auto_pass pool; 0.98 still catches identical renders.
+  phash: {max_similarity: 0.98, blocking: false}

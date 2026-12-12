@@ -1,0 +1,16 @@
+# 로컬 기본값. 실제 ComfyUI를 사용할 때는 별도의 설정 파일에서 주소를 지정한다.
+[paths]
+data_root = "./data"
+db_path = "./data/skua.db"
+
+[comfy]
+base_url = "http://127.0.0.1:8190"
+
+[playground]
+models = ["sd_xl_base_1.0.safetensors"]
+
+[[playground.presets]]
+id = "sdxl-base"
+label = "SDXL Base"
+model = "sd_xl_base_1.0.safetensors"
+workflow = "sdxl_txt2img"

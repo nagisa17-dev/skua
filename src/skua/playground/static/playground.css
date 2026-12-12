@@ -1,0 +1,1038 @@
+:root {
+  --bg: #14161a;
+  --panel: #1d2026;
+  --group-bg: #21242b;
+  --border: #2c3038;
+  --text: #e6e8eb;
+  --muted: #8a8f98;
+  --accent: #5b8cff;
+  --ok: #3fbf6f;
+  --err: #e05a4e;
+
+  /* Spacing scale. Every margin/padding/gap in this file uses one of these — a stray
+     "11px" is how a two-column form starts looking accidental. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  /* One height for every non-textarea control, so a select next to an input next to a
+     button lines up without per-element nudging. */
+  --control-h: 34px;
+
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: 14px;
+  --fs-lg: 18px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+}
+
+#layout {
+  display: grid;
+  /* The form gets real width now that it is two columns; the results area still takes
+     everything that is left. clamp keeps it from eating a wide monitor. */
+  grid-template-columns: clamp(440px, 36vw, 620px) minmax(0, 1fr) 320px;
+  min-height: 100vh;
+}
+
+#gen-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.form-header,
+.form-footer {
+  grid-column: 1 / -1;
+}
+
+.form-header h1 {
+  font-size: var(--fs-lg);
+  margin: 0;
+}
+
+/* Each column is its own vertical stack, so the two sides can have wildly different
+   heights without the grid trying to align their internal rows. */
+.form-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.form-footer {
+  position: sticky;
+  bottom: calc(var(--sp-4) * -1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) 0 var(--sp-1);
+  background: linear-gradient(to top, var(--panel) 70%, transparent);
+}
+
+/* --- group chrome: fieldset and details look identical, only the affordance differs --- */
+.group {
+  background: var(--group-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-3);
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.group > legend,
+.group > summary {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  padding: 0;
+  margin: 0 0 var(--sp-1);
+}
+
+.group > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.group > summary::before {
+  content: "▸ ";
+  color: var(--muted);
+}
+
+.group[open] > summary::before {
+  content: "▾ ";
+}
+
+/* A closed <details> must not keep the flex gap of its hidden children. */
+details.group:not([open]) {
+  gap: 0;
+  padding-bottom: var(--sp-2);
+}
+
+#gen-form label {
+  font-size: var(--fs-md);
+  color: var(--muted);
+}
+
+#gen-form textarea,
+#gen-form input[type="text"],
+#gen-form input[type="search"],
+#gen-form input[type="number"],
+#gen-form select {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--sp-2);
+  font-family: inherit;
+  font-size: var(--fs-base);
+}
+
+#gen-form input[type="text"],
+#gen-form input[type="search"],
+#gen-form input[type="number"],
+#gen-form select,
+#gen-form button {
+  min-height: var(--control-h);
+}
+
+/* 칩 ×/◀/▶, 태그 팔레트, 블렌더 삭제 버튼은 컴팩트 유지 */
+#gen-form .chip button,
+#gen-form .tag-btn,
+#gen-form .blender-del {
+  min-height: 0;
+}
+
+#gen-form input[type="range"] {
+  width: 100%;
+}
+
+#submit-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* --- responsive: two columns need room; below that, fall back to one --- */
+@media (max-width: 1280px) {
+  #layout { grid-template-columns: 360px minmax(0, 1fr) 300px; }
+  #gen-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 1000px) {
+  #layout { grid-template-columns: minmax(0, 1fr); }
+  #gen-form,
+  #rail {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .form-footer { position: static; background: none; }
+}
+
+/* --- accessibility: keyboard focus must stay visible on every interactive control,
+   not just the browser default (which the custom borders above tend to bury) --- */
+#gen-form :is(textarea, input, select, button):focus-visible,
+.rail-tab:focus-visible,
+.tag-btn:focus-visible,
+.hist-rerun:focus-visible,
+.hist-expand:focus-visible,
+.hist-thumb-btn:focus-visible,
+#history-more:focus-visible,
+.gal-thumb-btn:focus-visible,
+#gallery-more:focus-visible,
+.lightbox-close:focus-visible,
+.lightbox-prev:focus-visible,
+.lightbox-next:focus-visible,
+.run-cancel:focus-visible,
+.recoverable-resume:focus-visible,
+#saved-list button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.group > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+.preset-summary {
+  font-size: var(--fs-sm);
+  opacity: .75;
+  margin: 0;
+  word-break: break-all;
+}
+
+/* --- numeric alignment: seed digits and the live LoRA-strength readout should not
+   jitter horizontally as their value changes --- */
+#seed,
+#lora-strength-value {
+  font-variant-numeric: tabular-nums;
+}
+
+#hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0;
+}
+
+#results {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.run {
+  margin-bottom: 28px;
+}
+
+/* Static bottom-of-list pointer to the 기록 tab (design 2026-08-29-persistent-results.md
+   §2.3) -- no center pagination, so this is the only thing below the fixed 10-batch
+   restore window. */
+#results-more-hint {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.run-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.run-prompt {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+
+/* Queue status badge (docs/superpowers/plans/2026-09-04-generation-queue.md §5): 생성 중
+   for the current entry, 대기 N번째 while waiting -- painted/hidden by setRunBadge(), never
+   present at all on a reused/history-restored run (no entryId to track). */
+.run-badge {
+  flex: 0 0 auto;
+  font-size: var(--fs-xs);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.run-badge-current { color: var(--accent); border-color: var(--accent); }
+.run-badge-waiting { color: var(--muted); }
+
+/* One 취소 button per tracked run header -- routes to `/api/cancel` (current) or
+   `/api/queue/{entry_id}/cancel` (waiting) depending on `dataset.mode` (playground.js's
+   onRunCancelClick). */
+.run-cancel {
+  flex: 0 0 auto;
+  font-size: var(--fs-xs);
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: inherit;
+  cursor: pointer;
+}
+.run-cancel:hover { border-color: var(--err); }
+.run-cancel:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Brief scroll-to-me highlight for a `deduplicated:true` submission (design decision 9) --
+   points at the existing run instead of a second card ever appearing for the same content. */
+.run-highlight {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
+  transition: outline-color 1.4s ease;
+}
+
+/* Restart-orphaned playground batches, offered for one-click re-admission (design §1/§5's
+   "대기 중이던 작업" / "대기열에 다시 추가"). Pinned above every run card in #results. */
+.recoverable-section {
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.recoverable-section h3 {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.recoverable-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.recoverable-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.recoverable-name {
+  font-size: 12px;
+  word-break: break-word;
+}
+.recoverable-resume {
+  flex: 0 0 auto;
+  font-size: var(--fs-xs);
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.recoverable-resume:hover { border-color: var(--accent); }
+.recoverable-resume:disabled { opacity: .5; cursor: not-allowed; }
+
+.run-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 즐겨찾기(재학습 후보) 토글 — 결과 카드와 기록 썸네일 양쪽에서 이미지 위 우상단에
+   오버레이된다. `data-fav` 는 토글 클릭 시 서버 응답을 기다리지 않고 즉시 갱신되고
+   (낙관적 업데이트), 실패하면 원래 값으로 되돌려진다 — playground.js toggleFavoriteStar. */
+.fav-star {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(20, 22, 26, 0.65);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.fav-star:hover { border-color: var(--accent); }
+.fav-star[data-fav="1"] { color: #f5c542; border-color: #f5c542; }
+
+/* 제외(✕) 토글 — ★ 의 반대. 같은 오버레이 자리에 좌상단으로 앉혀 ★ 와 겹치지 않는다.
+   상호 배타는 서버(Repo._set_mark)가 강제하므로 여기는 응답을 그대로 그리기만 한다—
+   playground.js toggleExcludeBtn/paintMarks. */
+.exclude-btn {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(20, 22, 26, 0.65);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.exclude-btn:hover { border-color: var(--err); }
+.exclude-btn[data-excluded="1"] { color: var(--err); border-color: var(--err); }
+
+/* An excluded image stays visible -- the user needs to see what they threw away in order
+   to un-throw it -- but reads as inert. Applied to the card wrapper via
+   [data-card-image-id], not the buttons themselves, so ★/✕ stay legible. */
+.is-excluded { opacity: .38; filter: grayscale(1); }
+.is-excluded .fav-star,
+.is-excluded .exclude-btn { opacity: 1; filter: none; }
+
+.card img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: #000;
+  display: block;
+}
+
+.card .spinner-wrap {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.card .caption {
+  padding: 6px 8px;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+.card.status-gen_failed .caption,
+.card.status-error .caption {
+  color: var(--err);
+}
+
+#toast {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+#toast.visible {
+  opacity: 1;
+  /* Only a toast that's actually shown should be clickable -- otherwise the invisible
+     (opacity: 0) element would still intercept clicks meant for whatever sits under it. */
+  pointer-events: auto;
+}
+
+#toast.error {
+  border-color: var(--err);
+  color: var(--err);
+}
+
+.toast-text {
+  display: block;
+}
+
+/* Minimal inline action area (docs/superpowers/plans/2026-08-28-status-cancel.md §3's
+   409 busy toast: "진행 상황 보기" / "생성 취소") -- no separate modal. */
+.toast-actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.toast-action {
+  padding: 4px 10px;
+  font-size: var(--fs-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.toast-action:hover {
+  border-color: var(--accent);
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; min-height: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 2px;
+        border: 1px solid var(--border); border-radius: 12px; font-size: 12px; }
+.chip-text { padding: 0 4px; }
+.chip button { background: none; border: 0; color: inherit; cursor: pointer;
+               padding: 0 3px; line-height: 1; opacity: .6; }
+.chip button:hover { opacity: 1; }
+/* Negative-preset chips live in a separate strip under the negative textarea; a red-ish
+   border (reusing the existing --err token) marks them as negative at a glance. */
+.chips-negative .chip { border-color: var(--err); }
+#palette { display: flex; flex-direction: column; gap: 10px; max-height: 40vh; overflow-y: auto; }
+#palette h4 { margin: 0 0 4px; font-size: 12px; opacity: .8; }
+.tag-btn { font-size: 12px; margin: 0 4px 4px 0; padding: 2px 6px; border-radius: 10px;
+           border: 1px solid var(--border); background: var(--panel); color: inherit; cursor: pointer; }
+.tag-btn:hover { border-color: #666; }
+.hint-sm { font-size: 11px; opacity: .6; }
+
+.req { color: #e06c75; font-size: 11px; }
+.chip-w { width: 64px; vertical-align: middle; }
+.chip-wv { font-size: 11px; opacity: .7; min-width: 26px; display: inline-block; }
+#blender-rows { display: flex; flex-direction: column; gap: 6px; }
+.blender-row { display: flex; gap: 6px; align-items: center; }
+.blender-row input[type="text"] { flex: 1; min-width: 0; }
+
+/* Registered-artist chips (skua.playground.artist_styles): plain tag-btn styling for a
+   native chip, an accent border for a trained one so "this chip also carries a LoRA" is
+   visible before the user even hovers for the tooltip. */
+.artist-style-chip.is-trained { border-color: var(--accent); color: var(--accent); }
+.artist-style-chip.is-active { background: var(--accent); color: #fff; }
+.style-lora-indicator {
+  display: flex; align-items: center; gap: 8px; margin: 4px 0 8px;
+  padding: 4px 8px; border: 1px solid var(--accent); border-radius: 8px;
+  font-size: 12px; background: rgba(91, 140, 255, 0.1);
+}
+.style-lora-indicator button {
+  border: 1px solid var(--border); background: var(--panel); color: inherit;
+  border-radius: 6px; padding: 1px 6px; cursor: pointer; font-size: 11px;
+}
+.style-lora-indicator button:hover { border-color: var(--accent); }
+
+.seed-lock-label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+
+/* -------------------------------------------------------------- right rail:
+   history / saved combos / A-B compare (Task 4). Reuses the same --panel/--border/
+   --muted/--accent tokens as the rest of the page instead of the hardcoded hex the
+   original mock used, to stay consistent with the rest of this stylesheet. */
+#rail {
+  border-left: 1px solid var(--border);
+  padding: 16px;
+  overflow-y: auto;
+  max-height: 100vh;
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+#rail-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.rail-tab {
+  flex: 1;
+  padding: 4px;
+  font-size: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.rail-tab.is-active { background: var(--border); border-color: var(--accent); }
+
+.rail-panel input[type="text"],
+.rail-panel textarea {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: inherit;
+  margin-bottom: 6px;
+}
+
+.hist-card { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.hist-thumb-wrap { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+.hist-thumb-wrap .fav-star { width: 20px; height: 20px; font-size: 11px; top: 3px; right: 3px; }
+.hist-thumb-wrap .exclude-btn { width: 20px; height: 20px; font-size: 11px; top: 3px; left: 3px; }
+.hist-card img,
+.hist-thumb-empty {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--panel);
+  flex-shrink: 0;
+  display: block;
+}
+.hist-meta { font-size: 11px; line-height: 1.4; min-width: 0; color: var(--muted); }
+.hist-meta .prompt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--text);
+}
+.hist-detail {
+  font-size: var(--fs-xs);
+  color: var(--accent);
+}
+.hist-rerun {
+  margin-top: 4px;
+  font-size: 11px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: inherit;
+  border-radius: 4px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+.hist-rerun:disabled { opacity: .4; cursor: not-allowed; }
+
+/* History thumbnail is now a clickable button (opens the shared lightbox) instead of a
+   plain <img> -- strip button chrome so it still looks and sizes exactly like the old
+   `.hist-card img` rule below (that selector matches through the button, no change
+   needed there). */
+.hist-thumb-btn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* -------------------------------------------------------------- multi-image history
+   card (count>1): a header row (same thumb+meta shape as the count=1 card) plus a
+   collapsible 2-column mini-grid holding every image at its own seed/★/✕/status, so a
+   4-장 batch no longer hides seeds 2-4 behind a single representative thumbnail. */
+.hist-card-multi { flex-direction: column; }
+
+.hist-card-header { display: flex; gap: 8px; }
+
+.hist-expand {
+  align-self: flex-start;
+  font-size: var(--fs-xs);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.hist-minigrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.hist-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.hist-cell-media { position: relative; width: 100%; aspect-ratio: 1 / 1; }
+.hist-cell-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+  background: var(--panel);
+}
+
+/* A not-yet-generated / failed / cancelled cell has no media -- shown as a Korean status
+   label instead of being silently omitted from the grid (design §3). */
+.hist-cell-status {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--sp-1);
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.hist-cell-media .fav-star { width: 20px; height: 20px; font-size: 11px; top: 3px; right: 3px; }
+.hist-cell-media .exclude-btn { width: 20px; height: 20px; font-size: 11px; top: 3px; left: 3px; }
+.hist-cell-seed { text-align: center; }
+
+/* -------------------------------------------------------------- history "더 보기"
+   pager (design §2): explicit button, not infinite scroll -- see loadMoreHistory(). */
+#history-pager {
+  margin-top: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+}
+#history-more {
+  font-size: var(--fs-sm);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: inherit;
+  border-radius: 4px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+#history-more:disabled { opacity: .5; cursor: not-allowed; }
+#history-pager-status { margin: 0; }
+
+/* -------------------------------------------------------------- gallery tab (design §4):
+   images-first 2-column grid, newest first. Every cell is one image (not a batch), so
+   there is no header/mini-grid split like 기록 -- just the grid, the filter row above it,
+   and the same 더 보기 pager pattern. */
+.gal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.gal-filter-check { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.gal-filter-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.gal-filter-select select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2px 4px;
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  max-width: 140px;
+}
+
+#gallery-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.gal-cell {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--panel);
+}
+.gal-thumb-btn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.gal-thumb-btn img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+  background: #000;
+}
+
+/* Hover/focus overlay (design §4): purely decorative 시드·모델 caption text, invisible
+   until the cell is hovered or one of its buttons receives keyboard focus. ★/✕ live
+   directly on .gal-cell (see galleryCellHtml), NOT in this overlay, so it must stay
+   `pointer-events: none` even while visible -- it sits `inset:0` directly above
+   .gal-thumb-btn, and `pointer-events: auto` here would silently eat every click meant
+   for the thumb button underneath (the lightbox becomes mouse-unreachable). `:focus-within`
+   (not just `:hover`) is what makes the caption visible on keyboard focus too. */
+.gal-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--sp-1);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 55%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.gal-cell:hover .gal-overlay,
+.gal-cell:focus-within .gal-overlay {
+  opacity: 1;
+}
+.gal-overlay-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-xs);
+  color: #fff;
+  overflow: hidden;
+}
+.gal-overlay-model {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* ★/✕는 overlay 밖 .gal-cell 직속 — 상시 표시·클릭 가능(마킹이 갤러리의 핵심 작업). */
+.gal-cell .fav-star { width: 20px; height: 20px; font-size: 11px; top: 3px; right: 3px; }
+.gal-cell .exclude-btn { width: 20px; height: 20px; font-size: 11px; top: 3px; left: 3px; }
+
+/* Excluded-and-shown (제외한 이미지 표시 on) reuses the same dimmed treatment as history
+   and the result grid -- see .is-excluded above -- so a viewer only ever learns one visual
+   language for "this was thrown away". */
+
+#gallery-pager {
+  margin-top: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+}
+#gallery-more {
+  font-size: var(--fs-sm);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: inherit;
+  border-radius: 4px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+#gallery-more:disabled { opacity: .5; cursor: not-allowed; }
+#gallery-pager-status { margin: 0; }
+
+@media (max-width: 1000px) {
+  #gallery-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+
+/* -------------------------------------------------------------- shared lightbox
+   (design §3/§4): full-image modal opened from a history thumbnail now, and reused as-is
+   by the 갤러리 grid later. Buttons here sit outside #gen-form, so none of the
+   `#gen-form button { min-height: var(--control-h) }` sizing applies -- they stay
+   compact circular controls instead of stretching to the form's control height. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lightbox[hidden] { display: none; }
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+}
+.lightbox-content {
+  position: relative;
+  z-index: 1;
+  max-width: min(92vw, 1100px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.lightbox-img {
+  max-width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  border-radius: var(--radius);
+  background: #000;
+  display: block;
+}
+/* Gallery-only metadata panel (design §4): hidden by default (see lightboxDetail hidden
+   attribute in the template) so a lightbox opened from 기록 -- whose images don't carry
+   prompt/model/preset/created_at -- renders exactly as it did before this task. */
+.lightbox-detail {
+  width: 100%;
+  max-width: 420px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-sm);
+}
+.lightbox-detail[hidden] { display: none; }
+.lightbox-detail > div { display: flex; gap: var(--sp-2); }
+.lightbox-detail dt { flex-shrink: 0; width: 88px; color: var(--muted); margin: 0; }
+.lightbox-detail dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.lightbox-close,
+.lightbox-prev,
+.lightbox-next {
+  position: absolute;
+  border: 1px solid var(--border);
+  background: rgba(20, 22, 26, 0.75);
+  color: var(--text);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.lightbox-close { top: -14px; right: -14px; }
+.lightbox-prev { top: 50%; left: -14px; transform: translateY(-50%); }
+.lightbox-next { top: 50%; right: -14px; transform: translateY(-50%); }
+.lightbox-prev:disabled,
+.lightbox-next:disabled { opacity: .3; cursor: not-allowed; }
+.lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+/* Reuses the plain .fav-star/.exclude-btn classes (and toggleFavoriteStar/
+   toggleExcludeBtn/paintMarks) so a mark made here stays the same single source of
+   truth as the result grid and history cards -- but those base rules position the
+   button absolutely over an image, which is wrong inside this flex control bar. */
+.lightbox-controls .fav-star,
+.lightbox-controls .exclude-btn {
+  position: static;
+  width: 30px;
+  height: 30px;
+}
+
+@media (max-width: 1000px) {
+  .lightbox-content { max-width: 96vw; }
+  .lightbox-close { top: -10px; right: -10px; }
+  .lightbox-prev { left: 4px; }
+  .lightbox-next { right: 4px; }
+}
+
+.ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.ab-grid .run-grid { grid-template-columns: 1fr; }
+
+#saved-list { list-style: none; padding: 0; margin: 8px 0 0; font-size: 12px; }
+#saved-list li { padding: 4px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#saved-list li > div { flex: 1; min-width: 0; }
+#saved-list button {
+  font-size: 11px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: inherit;
+  border-radius: 4px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.blender-save { display: flex; gap: 6px; margin-top: 8px; }
+
+.detail-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.detail-stage + .detail-stage { margin-top: var(--sp-2); }
+
+.detail-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-base);
+  color: var(--text);
+}
+
+.detail-stage.is-off .detail-body { opacity: .45; }
+
+.detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+#detail-hint.warn { color: var(--err); }

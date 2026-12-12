@@ -1,0 +1,20 @@
+data/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+.DS_Store
+
+# 개인 설정 및 로컬 실행 상태
+.env
+.env.*
+!.env.example
+/local.toml
+/demo-data/

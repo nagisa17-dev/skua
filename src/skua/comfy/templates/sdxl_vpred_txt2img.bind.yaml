@@ -1,0 +1,35 @@
+# Logical parameter -> node path in sdxl_vpred_txt2img.json.
+#
+# v-prediction checkpoints (NoobAI-XL vpred and friends) are trained on a different
+# objective than eps checkpoints. Running one through the plain sdxl_txt2img graph with
+# eps-shaped settings (cfg 5.5-7, no ModelSamplingDiscrete) produces burnt, over-saturated,
+# structurally broken images -- it is not a subtle quality regression, it is a wrong graph.
+# This template exists so a preset can never accidentally pair a v-pred checkpoint with the
+# eps path: `prediction = "v"` in skua.toml forces `workflow = "sdxl_vpred_txt2img"`, and
+# config validation rejects the mismatch (see config.PlaygroundConfig._presets_are_coherent).
+#
+# Node 11 (ModelSamplingDiscrete) fixes sampling = "v_prediction" and zsnr = true in the JSON
+# itself; neither is bound, because "this template is the v-pred template" is a property of
+# the file, not a per-request parameter. Node 12's multiplier IS bound, so a preset can tune
+# RescaleCFG strength (~0.7 is the usual starting point) without a second template.
+#
+# Zeroed LoRA slots keep a real, installed lora_name -- ComfyUI validates `lora_name` against
+# the server's installed list even at strength 0.0 (see sdxl_txt2img.bind.yaml's own note).
+# `ckpt_name`'s default is likewise a placeholder: `model` is bound and always overwritten.
+bindings:
+  prompt:             ["6", "inputs", "text"]
+  negative_prompt:    ["7", "inputs", "text"]
+  seed:               ["3", "inputs", "seed"]
+  steps:              ["3", "inputs", "steps"]
+  cfg:                ["3", "inputs", "cfg"]
+  sampler:            ["3", "inputs", "sampler_name"]
+  scheduler:          ["3", "inputs", "scheduler"]
+  width:              ["5", "inputs", "width"]
+  height:             ["5", "inputs", "height"]
+  model:              ["4", "inputs", "ckpt_name"]
+  filename_prefix:    ["9", "inputs", "filename_prefix"]
+  rescale_multiplier: ["12", "inputs", "multiplier"]
+lora_slots:
+  - name:            ["10", "inputs", "lora_name"]
+    strength_model:  ["10", "inputs", "strength_model"]
+    strength_clip:   ["10", "inputs", "strength_clip"]

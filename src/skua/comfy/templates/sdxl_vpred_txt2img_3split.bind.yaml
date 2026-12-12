@@ -1,0 +1,29 @@
+# Logical parameter -> node path in sdxl_vpred_txt2img_3split.json.
+#
+# The v-prediction chain (node 11 ModelSamplingDiscrete -> node 12 RescaleCFG -> KSampler)
+# and the 3-way prompt split (node 13 style encode -> node 14 ConditioningConcat -> KSampler
+# .positive) are independent, so this template is exactly the union of
+# sdxl_vpred_txt2img and sdxl_txt2img_3split. See those two sidecars for the reasoning
+# behind each half; nothing here is new.
+#
+# BOTH optional bindings are declared: rescale_multiplier (preset-tunable RescaleCFG
+# strength) and style_prompt (the [C] block). Either may be None at render time, in which
+# case the node keeps its own default.
+bindings:
+  prompt:             ["6", "inputs", "text"]
+  style_prompt:       ["13", "inputs", "text"]
+  negative_prompt:    ["7", "inputs", "text"]
+  seed:               ["3", "inputs", "seed"]
+  steps:              ["3", "inputs", "steps"]
+  cfg:                ["3", "inputs", "cfg"]
+  sampler:            ["3", "inputs", "sampler_name"]
+  scheduler:          ["3", "inputs", "scheduler"]
+  width:              ["5", "inputs", "width"]
+  height:             ["5", "inputs", "height"]
+  model:              ["4", "inputs", "ckpt_name"]
+  filename_prefix:    ["9", "inputs", "filename_prefix"]
+  rescale_multiplier: ["12", "inputs", "multiplier"]
+lora_slots:
+  - name:            ["10", "inputs", "lora_name"]
+    strength_model:  ["10", "inputs", "strength_model"]
+    strength_clip:   ["10", "inputs", "strength_clip"]

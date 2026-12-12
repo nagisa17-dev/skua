@@ -1,0 +1,40 @@
+# 화가 스타일 레지스트리 (기본값).
+#
+# 이 파일은 코드와 함께 배포되는 기본 화가 레지스트리입니다. 직접 수정하지 마세요 —
+# 업데이트 때 덮어써집니다. 내 화가는 <data_root>/playground/artist_styles.yaml 에 같은
+# 형식으로 쓰면 뒤에 이어붙습니다(같은 id 는 무시되고 기본값이 우선합니다 — 조용히
+# 덮어쓰지 않습니다).
+#
+# 필드:
+#   id               고유 식별자. 칩/요청(`style_lora.id`)이 참조하는 값.
+#   label            팔레트에 보여줄 이름.
+#   prompt_tag       [C] 블록에 들어갈 태그(네이티브 danbooru 태그 또는 학습 트리거 토큰).
+#   lora_name        (선택) 학습된 화풍 LoRA 파일명. `train.comfy_loras_dir` 아래 없으면
+#                     부팅 시 경고와 함께 prompt-tag-only 로 강등됩니다.
+#   default_strength (선택) lora_name 이 있을 때만 의미 있는 기본 강도.
+#
+# 예 (<data_root>/playground/artist_styles.yaml):
+#   artists:
+#     - id: my_favourite
+#       label: my favourite painter
+#       prompt_tag: my favourite painter
+artists:
+  - id: ink_lines
+    label: Ink Lines
+    prompt_tag: ink_lines # native artist
+
+  - id: soft_light
+    label: Soft Light
+    prompt_tag: soft_light
+
+  - id: geometric_demo
+    label: Geometric Demo
+    prompt_tag: skua_sty_geometric_demo
+    lora_name: style_geometric_demo.safetensors
+    default_strength: 0.8
+
+  - id: watercolor_demo
+    label: Watercolor Demo
+    prompt_tag: skua_sty_watercolor_demo
+    lora_name: style_watercolor_demo.safetensors
+    default_strength: 0.8

@@ -1,0 +1,87 @@
+# Logical parameter -> node path in sdxl_txt2img_detail.json.
+#
+# This is sdxl_txt2img plus the high-quality tail, in the one order that works:
+#   t2i KSampler(3) -> LatentUpscaleBy 1.5x(20) -> hires KSampler(21) -> VAEDecode(8)
+#   -> hand SEGS(22/23) -> DetailerForEach(24) -> face SEGS(25/26) -> DetailerForEach(27)
+#   -> SaveImage(9)
+# Detailing runs on PIXELS, after the decode, which is why the two detailers sit at the
+# end and SaveImage reads node 27 rather than node 8.
+#
+# This is the eps (non-v-pred) variant: nodes 21/24/27 take `model` straight from
+# ["10", 0] -- the LoraLoader output -- because this graph has no ModelSamplingDiscrete /
+# RescaleCFG chain at all (see sdxl_vpred_txt2img_detail.bind.yaml for the v-pred
+# counterpart). What a MODEL link never carries either way is the scalar sampler settings,
+# which is why `mirrors:` below forces every sampler in this graph onto the preset's own
+# cfg/sampler/scheduler/seed instead of the JSON's literal defaults.
+#
+# HIRES VALUES ARE PROPERTIES OF THIS FILE, NOT REQUEST PARAMETERS, so they are pinned in
+# the JSON and deliberately NOT bound:
+#   * upscale_method "nearest-exact" -- bilinear/bicubic smear the *latent*, which the
+#     model then spends the hires pass undoing.
+#   * scale_by 1.5 -- "this is the 1.5x hires template", a property of the file.
+#   * denoise 0.5 -- the middle of the 0.4-0.6 hires-fix band. Below 0.4 the upscale stays
+#     soft; above 0.6 the composition drifts and new limbs appear.
+#   * steps 28 -- ComfyUI's KSampler builds the sigma schedule from `steps` and starts at
+#     steps*denoise, so this is ~14 real steps on a 28-step schedule shape. Pinning a low
+#     absolute step count instead would coarsen the schedule.
+# Detailer steps (20), feather (8), max_size (1024.0), crop_factor (3.0) and cycle (1) are
+# pinned for the same reason: they are the recipe, not a knob.
+#
+# bbox_dilation is 10 on the hand detector and 0 on the face one: a tight YOLO hand box
+# regularly clips fingertips, and those are exactly the pixels being repaired.
+#
+# `sam_model_opt` is intentionally unwired (see the plan's "범위 밖"): a SAM mask on a hand
+# routinely excludes the fingers. sub_threshold / sub_dilation / sub_bbox_expansion /
+# sam_mask_hint_threshold are inert without it and stay at their defaults.
+#
+# Each detailer's OFF switch is `<stage>_bbox_threshold` = 1.0 (a sigmoid confidence can
+# never satisfy it) plus `<stage>_drop_size` = 16384 as a second guard, which empties the
+# SEGS and turns DetailerForEach into a pass-through. That is why one template covers
+# hand-only / face-only / both / neither instead of four.
+bindings:
+  prompt:              ["6", "inputs", "text"]
+  negative_prompt:     ["7", "inputs", "text"]
+  seed:                ["3", "inputs", "seed"]
+  steps:               ["3", "inputs", "steps"]
+  cfg:                 ["3", "inputs", "cfg"]
+  sampler:             ["3", "inputs", "sampler_name"]
+  scheduler:           ["3", "inputs", "scheduler"]
+  width:               ["5", "inputs", "width"]
+  height:              ["5", "inputs", "height"]
+  model:               ["4", "inputs", "ckpt_name"]
+  filename_prefix:     ["9", "inputs", "filename_prefix"]
+  hand_detector:       ["22", "inputs", "model_name"]
+  hand_bbox_threshold: ["23", "inputs", "bbox_threshold"]
+  hand_drop_size:      ["23", "inputs", "drop_size"]
+  hand_guide_size:     ["24", "inputs", "guide_size"]
+  hand_denoise:        ["24", "inputs", "denoise"]
+  hand_wildcard:       ["24", "inputs", "wildcard"]
+  face_detector:       ["25", "inputs", "model_name"]
+  face_bbox_threshold: ["26", "inputs", "bbox_threshold"]
+  face_drop_size:      ["26", "inputs", "drop_size"]
+  face_guide_size:     ["27", "inputs", "guide_size"]
+  face_denoise:        ["27", "inputs", "denoise"]
+  face_wildcard:       ["27", "inputs", "wildcard"]
+mirrors:
+  seed:
+    - ["21", "inputs", "seed"]
+    - ["24", "inputs", "seed"]
+    - ["27", "inputs", "seed"]
+  steps:
+    - ["21", "inputs", "steps"]
+  cfg:
+    - ["21", "inputs", "cfg"]
+    - ["24", "inputs", "cfg"]
+    - ["27", "inputs", "cfg"]
+  sampler:
+    - ["21", "inputs", "sampler_name"]
+    - ["24", "inputs", "sampler_name"]
+    - ["27", "inputs", "sampler_name"]
+  scheduler:
+    - ["21", "inputs", "scheduler"]
+    - ["24", "inputs", "scheduler"]
+    - ["27", "inputs", "scheduler"]
+lora_slots:
+  - name:            ["10", "inputs", "lora_name"]
+    strength_model:  ["10", "inputs", "strength_model"]
+    strength_clip:   ["10", "inputs", "strength_clip"]

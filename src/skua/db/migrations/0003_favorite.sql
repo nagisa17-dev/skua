@@ -1,0 +1,14 @@
+-- 0003_favorite: human "재학습 후보" marker, independent of pipeline status.
+--
+-- `favorite` is metadata a reviewer toggles from the Playground UI, not a state the
+-- pipeline moves an image through -- so it is set via Repo.set_favorite (a plain UPDATE)
+-- rather than Repo.transition, and never appears in TRANSITIONS or image_events.
+--
+-- No CHECK (favorite IN (0,1)) here even though every other 0/1 column in this schema
+-- has one (see qc_results.passed): SQLite's ALTER TABLE ADD COLUMN cannot add a CHECK
+-- constraint to an existing table without a full table rebuild (would need to be a
+-- column-level CHECK on the ADD COLUMN clause itself, which SQLite also refuses once the
+-- table already has rows -- the ADD COLUMN default backfill runs before the constraint
+-- would apply). Kept plain in schema.sql too so the two files describe the same table,
+-- per the drift-guard test.
+ALTER TABLE images ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0;
