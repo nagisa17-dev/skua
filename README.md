@@ -74,3 +74,14 @@ SKUA_TEST_NO_NET=1 make test
 ```
 
 This runs linting, type checking, and the non-slow test suite. It uses mock ComfyUI servers on local ephemeral ports. Face-model checks can skip when an optional model is absent from the local cache.
+
+## License
+
+Copyright © 2026 Skua contributors. Skua is licensed under the
+[GNU Affero General Public License, version 3 only](LICENSE)
+(`AGPL-3.0-only`). The software comes without warranty.
+
+If you run a modified version over a network, prominently offer everyone who
+interacts with it remotely free access to the corresponding source for that
+version. For example, link to the exact source archive from the review page.
+See [third-party sources](THIRD_PARTY.md) for separately licensed tools and models.
