@@ -2,6 +2,10 @@
 
 Skua runs image batches against ComfyUI, checks the results, and lets you select images in a browser before export. It stores work in SQLite and keeps images on your filesystem.
 
+![Skua Playground with a prompt and seed settings on the left, four results in the center, and run history on the right](docs/screenshots/playground.png)
+
+*Playground with the local mock server. Each seed produces a repeatable test pattern so you can try the interface without downloading model weights.*
+
 - Expand prompt and parameter combinations from a YAML spec with deterministic seeds.
 - Check dimensions, file size, sharpness, near duplicates, and optionally faces and text.
 - Mark images as pass, fix, or reject in a keyboard-driven review UI.
@@ -22,16 +26,28 @@ In another terminal, run the batch and start the review server.
 uv run --locked pipeline --config specs/demo.toml init
 uv run --locked pipeline --config specs/demo.toml generate specs/demo.yaml
 uv run --locked pipeline --config specs/demo.toml qc auto --batch mock-demo
-uv run --locked pipeline --config specs/demo.toml qc review --batch mock-demo
+uv run --locked pipeline --config specs/demo.toml qc review --batch mock-demo --open
 ```
 
-Open [the local review page](http://127.0.0.1:8767/review), click an image, and press **P** to pass it. Stop the review server with **Ctrl+C**, then export.
+### Review and export one image
+
+1. In the browser tab that opens, select **qc_auto_pass** in the top-right filter to see the [four images in the review grid](docs/screenshots/grid.png).
+2. Click a thumbnail to inspect its prompt, seed, and quality checks. Use **Space** to switch between the grid and the full image.
+3. Press **P** to approve an image for export. **F** flags it for a fix and **R** rejects it. To undo an approval, select **qc_pass**, open the approved image, and press **U**.
+
+![Skua review showing a test image beside its generation settings, four passed checks, and the Pass, Fix, Reject, and Undo controls](docs/screenshots/focus.png)
+
+Stop the review server with **Ctrl+C**, then export the approved image.
 
 ```sh
 uv run --locked pipeline --config specs/demo.toml export --batch mock-demo
 ```
 
 Look for a WebP and its JSON sidecar under `demo-data/exported/`. The mock creates synthetic textures with seed labels. The checkpoint and LoRA names in `specs/demo.yaml` are placeholders. If you use Skua already, check for `SKUA__` overrides before running the demo. `pipeline --config specs/demo.toml config show --effective` shows the source of each setting.
+
+To try the Playground shown above, keep the mock server running and run
+`uv run --locked pipeline --config specs/demo.toml playground --open`.
+Enter a prompt under **[B] 내용**, choose the image count under **장수**, and click **생성**.
 
 ## Connect to ComfyUI
 
